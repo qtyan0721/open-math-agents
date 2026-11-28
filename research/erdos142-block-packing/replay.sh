@@ -10,7 +10,7 @@ work_dir=$(mktemp -d)
 trap 'rm -rf -- "$work_dir"' EXIT
 if [ "$#" -eq 2 ]; then
   {
-    echo 'import Erdos142GeometricThresholds'
+    echo 'import Erdos142AllLengths'
     cat "$2/tools/oma_audit.lean"
     echo
     sed -n 's/^#print axioms \(.*\)$/#oma_axioms \1 skipping/p' "$bundle_dir/Audit.lean"
@@ -29,9 +29,11 @@ lake env bash -eu -c '
   export LEAN_PATH="$2${LEAN_PATH:+:$LEAN_PATH}"
   lean -R "$1" -o "$2/Erdos142BlockPacking.olean" "$1/Erdos142BlockPacking.lean"
   lean -R "$1" -o "$2/Erdos142GeometricThresholds.olean" "$1/Erdos142GeometricThresholds.lean"
+  lean -R "$1" -o "$2/Erdos142AllLengths.olean" "$1/Erdos142AllLengths.lean"
   lean -R "$1" "$1/Audit.lean"
   leanchecker --verbose Erdos142BlockPacking
   leanchecker --verbose Erdos142GeometricThresholds
+  leanchecker --verbose Erdos142AllLengths
   if [ -f "$2/RegistryAudit.lean" ]; then
     lean "$2/RegistryAudit.lean"
   fi
