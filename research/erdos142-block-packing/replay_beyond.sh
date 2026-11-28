@@ -19,12 +19,12 @@ cp "$registry/data/catalog.json" "$tmp/registry/data/"
 cp "$registry"/tools/{check.sh,lint.py,oma_audit.lean} "$tmp/registry/tools/"
 prefix=Erdos142.erdos_142.variants.lower.R2
 parent="$prefix.H1.R1.H2.R2.H1.R1"
-for suffix in '' .H1.R1 .H1.R1.H2.R2 .H1.R1.H2.R2.H1.R1; do
+for suffix in '' .H1.R1 .H1.R1.H2.R2 .H1.R1.H2.R2.H1.R1 .H1.R1.H2.R2.H1.R1.H1.R2; do
   cp "$registry/reductions/$prefix$suffix.lean" "$tmp/registry/reductions/"
 done
 target="$parent.H2"
 # The official checker takes a single file with the registered import first.
-# All research lemmas and the local/global equivalence are elaborated here.
+# The geometric lemmas and the local/global equivalence are elaborated here.
 python3 - "$src" "$tmp/registry/proofs/$target.lean" "$parent" <<'PY'
 from pathlib import Path
 import sys
@@ -53,21 +53,25 @@ PY
   exit "$status"
 )
 cd "$fc"
+lake build OMAReductions.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R1_H1_R2
 lake env bash -euo pipefail -c '
   src=$1
   out=$2
   export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
-  for module in Erdos142BlockPacking Erdos142BeyondRadix Erdos142DyadicCovers RegistryCover; do
+  for module in Erdos142BlockPacking Erdos142BeyondRadix Erdos142DyadicCovers RegistryCover RegistryHeavyShell; do
     lean -R "$src" -o "$out/$module.olean" "$src/$module.lean"
   done
   lean -R "$src" "$src/BeyondRadixAudit.lean"
   audit="$out/RegistryAudit.lean"
   {
     echo "import RegistryCover"
+    echo "import RegistryHeavyShell"
     echo "#print axioms Erdos142Packing.registry_dense_cover_iff_shell_budget"
+    echo "#print axioms Erdos142Packing.uncoverable_shell"
+    echo "#print axioms Erdos142Packing.heavy_uncoverable_shell"
   } > "$audit"
   lean "$audit"
-  for module in Erdos142BeyondRadix Erdos142DyadicCovers RegistryCover; do
+  for module in Erdos142BeyondRadix Erdos142DyadicCovers RegistryCover RegistryHeavyShell; do
     leanchecker --verbose "$module"
   done
 ' replay "$src" "$tmp/modules"
