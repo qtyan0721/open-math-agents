@@ -1,4 +1,4 @@
-import Erdos142BlockPacking
+import Erdos142GeometricThresholds
 import FormalConjectures.ErdosProblems.«142»
 
 /-!
@@ -50,3 +50,34 @@ example : ¬ Erdos142Packing.NoCrossing 3 2 3 4 := by
 example (k n : ℕ) (hk : 4 ≤ k) :
     Erdos142.r k n + Erdos142.r k (4 * n) ≤ Erdos142.r k (7 * n - 1) :=
   Erdos142Packing.seven_mul_sub_one_bound hk
+
+#print axioms Erdos142Packing.InBlock.index_mono
+#print axioms Erdos142Packing.noCrossing_of_capacities
+#print axioms Erdos142Packing.noCrossing_iff_of_ratio_lt
+#print axioms Erdos142Packing.sum_maxCard_at_ratio_threshold
+#print axioms Erdos142Packing.dyadic_sum_maxCard_le
+
+-- Equality in the dyadic four-term criterion and at the upper edge k = 2*q.
+example : Erdos142Packing.NoCrossing 4 2 3 4 :=
+  (Erdos142Packing.noCrossing_iff_of_ratio_lt (by decide) (by decide) (by decide)
+    (by decide) (by decide)).2 (by decide)
+example : Erdos142Packing.NoCrossing 6 3 1 2 :=
+  (Erdos142Packing.noCrossing_iff_of_ratio_lt (by decide) (by decide) (by decide)
+    (by decide) (by decide)).2 (by decide)
+
+-- Immediately beyond the theorem's range the same equality can allow a crossing.
+-- The five terms 3, 24, 45, 66, 87 have block indices 0, 3, 4, 5, 5.
+example : (2 + (5 - 3)) * 3 = (5 - 2) * (2 * 2) ∧ ¬ Erdos142Packing.NoCrossing 5 2 2 3 := by
+  refine ⟨by decide, ?_⟩
+  intro h
+  let label (i : ℕ) := if i = 0 then 0 else if i = 1 then 3 else if i = 2 then 4 else 5
+  have hm (i : ℕ) (hi : i < 5) : Erdos142Packing.InBlock 2 3 2 (label i) (3 + i * 21) := by
+    have cases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 := by omega
+    rcases cases with rfl | rfl | rfl | rfl | rfl <;> unfold Erdos142Packing.InBlock <;> decide
+  have he := h 3 21 label (by decide) hm 1 (by decide)
+  simp [label] at he
+
+example (k n J : ℕ) (hk : 4 ≤ k) :
+    ∑ j ∈ Finset.range (J + 1), Erdos142.r k (n * 2 ^ j) ≤ Erdos142.r k ((4 * 2 ^ J - 3) * n) := by
+  rw [Nat.mul_sub_right_distrib, Nat.mul_right_comm 4 (2 ^ J) n]
+  exact Erdos142Packing.dyadic_sum_maxCard_le hk n J

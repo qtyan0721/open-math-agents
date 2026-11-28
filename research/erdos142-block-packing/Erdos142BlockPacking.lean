@@ -37,7 +37,8 @@ private theorem separated_endpoints {a b q i j w : Nat} (hq : 0 < q)
     _ = a * q ^ (i + 1) := by rw [Nat.pow_succ', Nat.mul_assoc]
     _ ≤ a * q ^ j := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hq hij)
 
-private theorem label_order {a b q i j x y : Nat} (hq : 0 < q) (hs : b ≤ a * q)
+/-- For disjoint geometric blocks, ordered points have ordered block indices. -/
+theorem InBlock.index_mono {a b q i j x y : Nat} (hq : 0 < q) (hs : b ≤ a * q)
     (hx : InBlock a b q i x) (hy : InBlock a b q j y) (hxy : x ≤ y) : i ≤ j := by
   apply Nat.le_of_not_gt
   intro hji
@@ -48,7 +49,7 @@ private theorem label_order {a b q i j x y : Nat} (hq : 0 < q) (hs : b ≤ a * q
 private theorem same_label_of_le_double {a b q i j x y : Nat}
     (hq : 0 < q) (hsep : 2 * b ≤ a * q) (hx : InBlock a b q i x)
     (hy : InBlock a b q j y) (hxy : x ≤ y) (hdouble : y ≤ 2 * x) : i = j := by
-  have hij := label_order hq (by omega : b ≤ a * q) hx hy hxy
+  have hij := InBlock.index_mono hq (by omega : b ≤ a * q) hx hy hxy
   apply Nat.le_antisymm hij
   apply Nat.le_of_not_gt
   intro hlt
@@ -87,7 +88,7 @@ private theorem sufficient {t q a b : Nat} (hq : t + 2 ≤ q) (hs : b ≤ a * q)
       exact he.symm.trans (ih (by omega))
   have hfirst : InBlock a b q (label 0) x := by simpa using hmem 0 (by omega)
   have hsecond : InBlock a b q (label 1) (x + d) := by simpa using hmem 1 (by omega)
-  have horder := label_order (by omega) hs hfirst hsecond (by omega)
+  have horder := InBlock.index_mono (by omega) hs hfirst hsecond (by omega)
   have h01 : label 0 = label 1 := by
     apply Nat.le_antisymm horder
     apply Nat.le_of_not_gt
@@ -324,7 +325,8 @@ theorem sum_maxCard_le {k q a b : ℕ} (hk : 1 < k) (hq : 0 < q)
     intro x hxi hxj
     have hi := hbounds i hxi
     have hj := hbounds j hxj
-    exact hij (Nat.le_antisymm (label_order hq hs hi hj le_rfl) (label_order hq hs hj hi le_rfl))
+    exact hij (Nat.le_antisymm (InBlock.index_mono hq hs hi hj le_rfl)
+      (InBlock.index_mono hq hs hj hi le_rfl))
   calc
     _ = ∑ j ∈ I, (U j).card := by
       apply Finset.sum_congr rfl
