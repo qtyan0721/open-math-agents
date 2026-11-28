@@ -1,0 +1,48 @@
+Erdős 142 research verification, 2026-11-29 (JST)
+
+Lean 4.33.1
+formal-conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+Official tools/check.sh git blob 153e81c812be3307f7a27185e81ea72f19cf4123
+
+Official checker (local execution)
+Target: OMA.R_Erdos142_erdos_142_variants_lower_R2_H1_R1_H2_R2_H1_R1.H2
+Verdict: accepted — kernel accepted; axioms within propext, Classical.choice, Quot.sound
+The registered H2 bound counts the elements in a given finite cover.
+The local/global equivalence involving H1 and the obstruction theorem have separate axiom audits below.
+
+Axiom reports
+'Erdos142Packing.interval_family_confinement' depends on axioms: [propext, Quot.sound]
+'Erdos142Packing.geometric_confinement' depends on axioms: [propext, Quot.sound]
+'Erdos142Packing.prepend_multiples' depends on axioms: [propext, Quot.sound]
+'Erdos142Packing.crossing_of_multiples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.noCrossing_radix_add_one_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.noCrossing_radix_add_two_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.crossing_of_adjacent_room' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.noCrossing_balanced_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.noCrossing_dyadic_five_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.dyadic_packing_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.stride_class_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.dyadic_cover_gluing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.dyadic_triple_on_distinct_scales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.card_le_mul_maxCard_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.dyadic_local_cover_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.dyadic_shell_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.dyadic_shell_cover_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.registry_dense_cover_iff_shell_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.uncoverable_shell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos142Packing.heavy_uncoverable_shell' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Independent kernel replay (exit 0)
+replaying Erdos142BeyondRadix
+replaying Erdos142DyadicCovers
+replaying RegistryCover
+replaying RegistryHeavyShell
+
+Checked proof source git blobs
+870617c73681e858fd379f8a1f75d8614e81a9cf  Erdos142BlockPacking.lean
+0b4eae795bbcce067ad8776f123a5a4c497a60a7  Erdos142BeyondRadix.lean
+eded4a55ee4abf638264c5f39e0e804f10ae2872  Erdos142DyadicCovers.lean
+14eaaf069feab3334d3f1798e917f69a0acad0e7  RegistryCover.lean
+f6a4bf56a881b4c0d4de9201c658ecc1515fa608  RegistryHeavyShell.lean
+7c05f0659071529cc16a76d5db41f30396bcab30  BeyondRadixAudit.lean

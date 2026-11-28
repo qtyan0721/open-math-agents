@@ -38,7 +38,10 @@ for name in parts:
     for line in lines:
         if line.startswith('import Mathlib') and line not in imports:
             imports.append(line)
-    bodies.append('\n'.join(line for line in lines if not line.startswith('import ')))
+    body = '\n'.join(line for line in lines if not line.startswith('import '))
+    if bodies:
+        body = body.replace('/-!', '/-')
+    bodies.append(body)
 adapter = f"""theorem OMA.solution : {module}.H2 := by
   intro N q S B cover valid
   exact Erdos142Packing.card_le_mul_maxCard_of_cover S B cover
@@ -66,6 +69,7 @@ lake env bash -euo pipefail -c '
   {
     echo "import RegistryCover"
     echo "import RegistryHeavyShell"
+    echo "/-! # Axiom audit for the registry applications -/"
     echo "#print axioms Erdos142Packing.registry_dense_cover_iff_shell_budget"
     echo "#print axioms Erdos142Packing.uncoverable_shell"
     echo "#print axioms Erdos142Packing.heavy_uncoverable_shell"
