@@ -736,6 +736,50 @@ theorem oneSidedSixteen {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRe
     ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16 := by
   exact oneSidedSixteenOfOrder G c b live floor budget short (by omega)
 
+/-- Let G be bipartite of minimum degree three with every cycle longer than
+eight. Any prescribed cubic vertex can be avoided by a 16-cycle up to order
+71. The same conclusion holds up to order 69 at a vertex of degree four. -/
+theorem sixteenAvoidingVertex {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (c : G.Coloring Bool) (s : V) (floor : ∀ v, 3 ≤ G.degree v)
+    (short : ∀ v (p : G.Walk v v), p.IsCycle → 8 < p.length)
+    (limit : (G.degree s = 3 ∧ Fintype.card V ≤ 71) ∨ (G.degree s = 4 ∧ Fintype.card V ≤ 69)) :
+    ∃ (v : V) (p : G.Walk v v), p.IsCycle ∧ p.length = 16 ∧ s ∉ p.support := by
+  classical
+  let S : Set V := {v | v ≠ s}
+  let K := G.induce S
+  let : DecidableRel K.Adj := inferInstanceAs (DecidableRel (G.induce S).Adj)
+  let inc : K →g G := (Embedding.induce (G := G) S).toHom
+  let ck := c.comp inc
+  have size : Fintype.card S + 1 = Fintype.card V := by
+    have e := Fintype.card_subtype_compl (fun v : V => v = s)
+    change Fintype.card {v : V // v ≠ s} + 1 = _
+    rw [e]
+    have nonempty := G.degree_lt_card_verts s
+    simp only [Fintype.card_subtype_eq] 
+    omega
+  have pay := OMA.R_Erdos64_erdos_64_R3_H1_R2_H2_R1_H2_R1.SmallCycles.inducedDeficitBudget G S 3 (fun v _ => floor v)
+  have removed : Sᶜ.toFinset = {s} := by ext x; simp [S]
+  rw [removed, Finset.sum_singleton] at pay
+  have ds := G.degree_lt_card_verts s
+  have full (v : S) (cv : ck v = c s) : 3 ≤ K.degree v := by
+    have sub : G.neighborSet v.val ⊆ S := by
+      intro x hx hx'
+      have same : c v.val = c s := cv
+      exact (c.valid (show G.Adj v.val x from hx)) (hx' ▸ same)
+    exact (G.degree_induce_of_neighborSet_subset sub).ge.trans' (floor v.val)
+  have lift {v : S} {p : K.Walk v v} (hp : p.IsCycle) : (p.map inc).IsCycle :=
+    (Walk.isCycle_map_iff_of_injective (show Function.Injective inc from Subtype.val_injective)).mpr hp
+  have good (v : S) (p : K.Walk v v) (hp : p.IsCycle) : 8 < p.length := by
+    exact (p.length_map inc) ▸ short v.val (p.map inc) (lift hp)
+  change (∑ v : S, (3 - K.degree v)) ≤ G.degree s at pay
+  obtain ⟨v,p,cyc,len⟩ := CleanHexGeometry.oneSidedSixteenOfOrder K ck (c s) (by omega)
+    full (by rcases limit with h | h <;> omega) good (by rcases limit with h | h <;> omega)
+  refine ⟨inc v,p.map inc,lift cyc,(p.length_map inc).trans len,?_⟩
+  rw [p.support_map inc]
+  intro hs
+  obtain ⟨z,_,hz⟩ := List.mem_map.mp hs
+  exact z.property hz
+
 end CleanHexGeometry
 
 theorem OMA.solution : OMA.R_Erdos64_erdos_64_R3_H1_R2_H2_R1_H2_R1.H3 := by
