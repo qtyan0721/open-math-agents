@@ -218,6 +218,11 @@ private theorem free_iff {S : Set ℕ} {k : ℕ} (hk : 1 < k) :
         exact fun _ => ⟨0, by omega⟩
       simpa [hsingleton] using hc.symm.le
 
+/-- Public bridge from the registry predicate to increasing natural-number runs. -/
+theorem free_iff_no_positive_run {S : Set ℕ} {k : ℕ} (hk : 1 < k) :
+    S.IsAPOfLengthFree k ↔ ¬ ∃ x d : ℕ, 0 < d ∧ ∀ i < k, x + i*d ∈ S :=
+  free_iff hk
+
 private theorem max_attained {k : ℕ} (hk : 1 < k) (N : ℕ) :
     ∃ S : Finset ℕ, S ⊆ Finset.Icc 1 N ∧ (S : Set ℕ).IsAPOfLengthFree k ∧ S.card = r k N := by
   let C : Set ℕ := {Finset.card S | (S : Finset ℕ) (_ : S ⊆ Finset.Icc 1 N)
