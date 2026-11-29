@@ -1,5 +1,11 @@
 # Packing progression-free sets for Erdős #142
 
+For every integer scale ratio $q\ge2$ and progression length $k\ge2$, we now have an exact test for when a progression can meet two or more of the intervals $(a q^j,b q^j]$. With $0\le a<b\le qa$, all $k$-term progressions contained in the union stay in one interval precisely when
+
+$$(q-1)b\le\left\lfloor\frac{k(q-1)}q\right\rfloor(qa-b).$$
+
+This also gives the exact maximum length of a crossing when $b<qa$. One consequence is $r_k(n)+r_k(2n)+r_k(4n)\le r_k(10n)$ for all $k\ge6$. [Proof and examples](AllLengths.md) · [Lean formalization](Erdos142AllLengths.lean)
+
 Write $r_k(N)$ for the largest size of a subset of $\{1,\ldots,N\}$ containing no positive-step $k$-term arithmetic progression. For every $k\ge4$ and $n\ge1$, two independently chosen extremal sets give
 
 $$r_k(n)+r_k(4n)\le r_k(7n-1).$$
@@ -51,7 +57,7 @@ $$\sum_{j=0}^J r_k(n2^j)\le r_k\big((4\cdot2^J-3)n\big).$$
 
 The general construction uses $a=(q+k-3)n$, $b=(k-2)qn$, and works for every progression length at least $k$. The Lean declarations are `noCrossing_iff_of_ratio_lt`, `sum_maxCard_at_ratio_threshold` and `dyadic_sum_maxCard_le`. The underlying bound `noCrossing_of_capacities` also accepts other choices for the number of terms before and after the last gap. [Lean proofs](Erdos142GeometricThresholds.lean)
 
-At the very next length the second row can fail. For $(q,k,a,b)=(2,5,2,3)$, both sides of its numerical condition equal $12$, yet $3,24,45,66,87$ is a progression of step $21$ in blocks $0,3,4,5,5$. Determining the correct threshold for $k>2q$ remains open in this work. [Checked counterexample](Audit.lean)
+At the very next length the second row can fail. For $(q,k,a,b)=(2,5,2,3)$, both sides of its numerical condition equal $12$, yet $3,24,45,66,87$ is a progression of step $21$ in blocks $0,3,4,5,5$. The all-length theorem shows that this example attains the maximum crossing length. [Checked counterexample](Audit.lean) · [Additional families above $2q$](BeyondRadix.md) · [All lengths](AllLengths.md)
 
 ## Reproduce the verification
 
@@ -61,7 +67,7 @@ Use Lean 4.33.1 and the pinned `formal-conjectures` checkout below. Its Lake man
 bash replay.sh /path/to/formal-conjectures
 ```
 
-The script compiles both proof modules, reports the axioms of fifteen named declarations, checks the finite bounds against the upstream abbreviation `Erdos142.r`, and replays both modules with `leanchecker`. Pass a checkout of the registry as a second argument to repeat all fifteen dependency checks with its `#oma_axioms` command and an empty skip list. The reported axioms are drawn from `propext`, `Quot.sound` and `Classical.choice`. [Replay script](replay.sh) · [Formal Conjectures at `9097e2f`](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/142.lean)
+The script compiles the three proof modules for this result, reports the axioms of twenty named declarations, checks the finite bounds against the upstream abbreviation `Erdos142.r`, and replays all three modules with `leanchecker`. Pass a checkout of the registry as a second argument to repeat all twenty dependency checks with its `#oma_axioms` command and an empty skip list. The reported axioms are drawn from `propext`, `Quot.sound` and `Classical.choice`. The companion work in PR #3 has its own replay script. [Replay script](replay.sh) · [PR #3 replay](replay_beyond.sh) · [Formal Conjectures at `9097e2f`](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/142.lean)
 
 The registry's fixed blocks have $(q,a,b)=(4,4,5)$. Its step `lower.R2.H2` already has a merged proof. The `compatibility` directory records a standalone specialization in the registry's required format and the local `accepted` verdict for that step. To reproduce that verdict, copy the specialization into `proofs/` in a **disposable checkout** of the linked registry revision, set `OMA_FC` to the prepared Formal Conjectures checkout, and run `bash tools/check.sh proofs/Erdos142.erdos_142.variants.lower.R2.H2.lean`. [Specialization](compatibility/Erdos142.erdos_142.variants.lower.R2.H2.lean) · [Local verdict](compatibility/verdict.json) · [Registry revision](https://github.com/lefttosolve2/open-math-agents/tree/de603fb8b6e65075a1100a186f3bd4b313958b10) · [Existing proof and credits](https://github.com/lefttosolve2/open-math-agents/blob/de603fb8b6e65075a1100a186f3bd4b313958b10/proofs/Erdos142.erdos_142.variants.lower.R2.H2.lean)
 
